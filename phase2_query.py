@@ -30,13 +30,12 @@ def main():
                 break
             print_article_count_difference(month, day, year)
         elif user_choice == "3":
-            media_choice = input("Enter a media type- news or blog: ")
-            media_choice = media_choice.lower()
-            print_most_common_words(media_choice)
+            print_top_news_sources()
         elif user_choice == "4":
-            media_choice = input("Enter a media type- news or blog: ")
-            media_choice = media_choice.lower()
-            print_most_common_words(media_choice)
+            media_source = input("Enter a media source: ")
+            print_recent_articles(media_source)
+        elif user_choice == "5":
+            break
         else:
             print("Please enter a number from 1-4\n")
 
@@ -61,12 +60,27 @@ def print_article_count_difference(month, day, year):
     # If both are 0, print("No articles were published on this day")
     return
 
+def print_top_news_sources():
+    print("Top news sources from 2015")
+    # Find the top 5 news sources that produced the most articles in 2015
+    # Print Number of articles and names of news sources
+    return
+
+def print_recent_articles(media_source):
+    print("Recent articles from source")
+    # Check if the media source exists in teh database
+    if True:
+        # Print the top 5 articles from the provided 
+    else:
+        print("The source provided was not found")
+    
 def print_options():
     print("__________MENU OPTIONS__________")
     print("1. Most Common Words by Media Type")
     print("2. Article Count Difference Between News and Blogs")
     print("3. Top 5 News Sources by Article Count (2015)")
     print("4. 5 Most Recent Articles by Source")
+    print("5. Exit Program")
 
 def check_month_validity(month, day, year):
     """Checks if the date provided is valid.
