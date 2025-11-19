@@ -21,7 +21,7 @@ def main():
             while True:
                 date_input = input("Enter a date(e.g- September 1, 2015): ")
                 splitDate = date_input.split(' ')
-                if len(splitDate) != 3:
+                if len(splitDate) != 3 or ',' not in date_input:
                     print("Please enter valid date")
                     continue
                 month, day, year = splitDate[0], splitDate[1][0:-1], splitDate[2]
