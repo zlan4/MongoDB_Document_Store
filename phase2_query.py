@@ -1,12 +1,13 @@
 from DatabaseManager import DatabaseManager
 from datetime import datetime
 import sys
+from collections import Counter
 
 def main():
     DBMAN.connect()
     while True:
         print_options()
-        user_choice = input("Select Option (1-4): ")
+        user_choice = input("Select Option (1-5): ")
         if user_choice == "1":
             while True:
                 media_choice = input("Enter a media type- news or blog: ")
@@ -37,41 +38,117 @@ def main():
         elif user_choice == "5":
             break
         else:
-            print("Please enter a number from 1-4\n")
+            print("Please enter a number from 1-5\n")
 
 def print_most_common_words(media_choice):
-    """Prints the top 5 most common words from a provided media_choice
+    """Prints the top 5 most common words in the content from a provided media_choice. All items tied at the 5th position are displayed
     
     Args:
         media_choice: Either "blog" or "news"
     """
-    if media_choice == "blog":
-        print("Top 5 in blogs")
-        # Code here to find top 5 most common words in blogs
-        pass
-    elif media_choice == "news":
-        print("Top 5 in news")
-        # Code here to find top 5 most common words in news
-        pass
+    try:
+        cursor = DBMAN.myCollection.find({"media-type": {"$regex": f"^{media_choice}$", "$options": "i"}})
+        all_words = []
+        for doc in cursor:
+            text = doc.get("content", "").lower()
+            words = text.split()
+            all_words.extend(words)
+        if not all_words:
+            print(f"\nNo {media_choice} articles found or no words to analyze\n")
+            return
+        word_counts = Counter(all_words)
+        all_sorted = word_counts.most_common()
+        if len(all_sorted) <= 5:
+            top_words = all_sorted
+        else:
+            fifth_count = all_sorted[4][1]
+            top_words = all_sorted[:5]
+            index = 5
+            while index < len(all_sorted) and all_sorted[index][1] == fifth_count:
+                top_words.append(all_sorted[index])
+                index += 1
+        print(f"\nTop most common words in {media_choice}:\n")
+        for i, (word, count) in enumerate(top_words, 1):
+            print(f"{i}. '{word}': {count} occurrences")
+        print()
+    except Exception as e:
+        print(f"\nError analyzing words: {e}\n")
 
 def print_article_count_difference(month, day, year):
-    print("Count diff")
-    # Print number of news articles, number of blog articles, which has more and by how many
-    # If both are 0, print("No articles were published on this day")
-    return
+    """Prints the number of news and blogs articles published on a provided date, including which media had more articles and by how many. If no articles were published that day, an appropriate message is displayed.
+    
+    Args:
+        month: full month name, day: integer date, year: full year
+    """
+    try:
+        month_num = datetime.strptime(month, "%B").month
+        formatted_date = f"{year}-{month_num:02d}-{int(day):02d}"
+        news_count = DBMAN.myCollection.count_documents({"media-type": {"$regex": "^news$", "$options": "i"}, "published": {"$regex": f"^{formatted_date}"}})
+        blog_count = DBMAN.myCollection.count_documents({"media-type": {"$regex": "^blog$", "$options": "i"}, "published": {"$regex": f"^{formatted_date}"}})
+        print(f"\nArticle Count for {month} {day}, {year}:\n")
+        print(f"News articles: {news_count}")
+        print(f"Blog articles: {blog_count}")
+        
+        if news_count == 0 and blog_count == 0:
+            print("No articles were published on this day.")
+        else:
+            if news_count > blog_count:
+                difference = news_count - blog_count
+                print(f"News had more articles by {difference}")
+            elif blog_count > news_count:
+                difference = blog_count - news_count
+                print(f"Blogs had more articles by {difference}")
+            else:
+                print("Both media types had the same number of articles\n")
+        print()
+    except Exception as e:
+        print(f"\nError analyzing words: {e}\n")
 
 def print_top_news_sources():
-    print("Top news sources from 2015")
-    # Find the top 5 news sources that produced the most articles in 2015
-    # Print Number of articles and names of news sources
-    return
+    """Finds the top 5 news sources that produced the most articles in 2015 and prints the names of the news sources and the number of articles
+    
+    Args: None
+    """
+    try:
+        pipeline = [
+            {
+                "$match": {
+                    "media-type": {"$regex": "^news$", "$options": "i"},
+                    "published": {"$regex": "^2015-"}
+                }
+            },
+            {
+                "$group": {
+                    "_id": "$source",
+                    "article_count": {"$sum": 1}
+                }
+            },
+            {
+                "$sort": {"article_count": -1}
+            },
+            {
+                "$limit": 5
+            }
+        ]
+        results = list(DBMAN.myCollection.aggregate(pipeline))
+        print("\nTop 5 News Sources by Article Count (2015):\n")
+        if not results:
+            print("No news articles found for 2015\n")
+            return
+        for i, result in enumerate(results, 1):
+            source = result["_id"] if result["_id"] else "Unknown Source"
+            count = result["article_count"]
+            print(f"{i}. {source}: {count} articles")
+        print()
+    except Exception as e:
+        print(f"\nError analyzing words: {e}\n")
 
 def print_recent_articles(media_source):
     print("Recent articles from source")
     # Check if the media source exists in teh database
     if True:
         # Print the top 5 articles from the provided 
-    else:
+    #else:
         print("The source provided was not found")
     
 def print_options():
