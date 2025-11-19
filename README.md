@@ -2,7 +2,6 @@
 # CMPUT 291 Project 2 - Fall 2025  
 Group member names and ccids (2-3 members)  
   polisett, Vijay Polisetti  
-  ccid2, name2  
-  ccid3, name2  
+  zlan4, Emily Lan
 
 # Names of anyone you have collaborated with (as much as it is allowed within the course policy) or a line saying that you did not collaborate with anyone else.  
