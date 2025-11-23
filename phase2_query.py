@@ -8,6 +8,7 @@ def main():
     DBMAN.connect()
     while True:
         print_options()
+        print()
         user_choice = input("Select Option (1-5): ")
         if user_choice == "1":
             while True:
@@ -158,17 +159,36 @@ def print_top_news_sources():
 def print_recent_articles(media_source):
     """ Finds the five latest articles from the given media source and prints their
     """
-    cursor = DBMAN.myCollection.find({"source": {"$regex": f"^{media_source}$", "$options":"i"}}).sort([("published", -1)]).limit(5)
+    cursor = DBMAN.myCollection.find({"source": {"$regex": f"^{media_source}$", "$options":"i"}}).sort([("published", -1)])
     articles = cursor.to_list()
     if len(articles) != 0:
         print("")
-        articleNum = 0
+        rankedArticles = []
+        previousTimestamp = None
+        currentRank = 1
         for item in articles:
-            articleNum+=1
-            print(str(articleNum)+".")
+            currentTimestamp = item["published"]
+            if previousTimestamp is None:
+                pass
+            elif currentTimestamp != previousTimestamp:
+                currentRank += 1
+            rankedArticles.append([currentRank, item])
+            previousTimestamp = currentTimestamp
+        final_list = []
+        for rank, article in rankedArticles:
+            if rank <= 5:
+                final_list.append([rank, article])
+            else:
+                break
+        count = 1
+        for rank, item in final_list:
+            print(f"{rank}.")
             print("Title         :",item["title"])
             print("Published Date:", item["published"].split("T")[0])
             print("")
+            if count == 5 and rank < 5:
+                break
+            count +=1 
         return True
     else:
         print("\nThe source provided was not found\n")
@@ -202,4 +222,7 @@ if __name__ == "__main__":
     if len(sys.argv) == 2:
         serverPort = int(sys.argv[1])
     DBMAN = DatabaseManager(serverPort, None, False)
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\nProgram exited by user")

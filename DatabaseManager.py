@@ -14,10 +14,7 @@ class DatabaseManager():
             client = MongoClient(f"mongodb://localhost:{self.port_num}/")
             self.db_name = client["291db"]
             if self.create_new:
-                print("Creating new")
                 self.db_name.drop_collection("articles")
             self.myCollection = self.db_name["articles"]
-            print("Connection successful")
         except Exception as e:
             print(e)
-            print("Connection failed")
