@@ -68,8 +68,11 @@ def print_most_common_words(media_choice):
                 top_words.append(all_sorted[index])
                 index += 1
         print(f"\nTop most common words in {media_choice}:\n")
-        for i, (word, count) in enumerate(top_words, 1):
-            print(f"{i}. '{word}': {count} occurrences")
+        current_rank = 1
+        for i, (word, count) in enumerate(top_words):
+            if i > 0 and count < top_words[i-1][1]:
+                current_rank = i + 1
+            print(f"{current_rank}. '{word}': {count} occurrences")
         print()
     except Exception as e:
         print(f"\nError analyzing words: {e}\n")
@@ -125,9 +128,6 @@ def print_top_news_sources():
             },
             {
                 "$sort": {"article_count": -1}
-            },
-            {
-                "$limit": 5
             }
         ]
         results = list(DBMAN.myCollection.aggregate(pipeline))
@@ -135,10 +135,18 @@ def print_top_news_sources():
         if not results:
             print("No news articles found for 2015\n")
             return
-        for i, result in enumerate(results, 1):
+        if len(results) <= 5:
+            top_results = results
+        else:
+            fifth_position_count = results[4]["article_count"]
+            top_results = [r for r in results if r["article_count"] >= fifth_position_count]
+        current_rank = 1
+        for i, result in enumerate(top_results):
+            if i > 0 and result["article_count"] < top_results[i-1]["article_count"]:
+                current_rank = i + 1
             source = result["_id"] if result["_id"] else "Unknown Source"
             count = result["article_count"]
-            print(f"{i}. {source}: {count} articles")
+            print(f"{current_rank}. {source}: {count} articles")
         print()
     except Exception as e:
         print(f"\nError analyzing words: {e}\n")
