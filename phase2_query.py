@@ -2,6 +2,7 @@ from DatabaseManager import DatabaseManager
 from datetime import datetime
 import sys
 from collections import Counter
+import re
 
 def main():
     DBMAN.connect()
@@ -21,7 +22,7 @@ def main():
             while True:
                 date_input = input("Enter a date(e.g- September 1, 2015): ")
                 splitDate = date_input.split(' ')
-                if len(splitDate) != 3:
+                if len(splitDate) != 3 or ',' not in date_input:
                     print("Please enter valid date")
                     continue
                 month, day, year = splitDate[0], splitDate[1][0:-1], splitDate[2]
@@ -33,8 +34,11 @@ def main():
         elif user_choice == "3":
             print_top_news_sources()
         elif user_choice == "4":
-            media_source = input("Enter a media source: ")
-            print_recent_articles(media_source)
+            while True:
+                media_source = input("Enter a media source: ")
+                media_source = re.escape(media_source)
+                if print_recent_articles(media_source):
+                    break
         elif user_choice == "5":
             break
         else:
@@ -152,12 +156,23 @@ def print_top_news_sources():
         print(f"\nError analyzing words: {e}\n")
 
 def print_recent_articles(media_source):
-    print("Recent articles from source")
-    # Check if the media source exists in teh database
-    if True:
-        # Print the top 5 articles from the provided 
-    #else:
-        print("The source provided was not found")
+    """ Finds the five latest articles from the given media source and prints their
+    """
+    cursor = DBMAN.myCollection.find({"source": {"$regex": f"^{media_source}$", "$options":"i"}}).sort([("published", -1)]).limit(5)
+    articles = cursor.to_list()
+    if len(articles) != 0:
+        print("")
+        articleNum = 0
+        for item in articles:
+            articleNum+=1
+            print(str(articleNum)+".")
+            print("Title         :",item["title"])
+            print("Published Date:", item["published"].split("T")[0])
+            print("")
+        return True
+    else:
+        print("\nThe source provided was not found\n")
+        return False
     
 def print_options():
     print("__________MENU OPTIONS__________")
