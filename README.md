@@ -16,3 +16,4 @@ Group member names and ccids (2-3 members)
 
 # Names of anyone you have collaborated with (as much as it is allowed within the course policy) or a line saying that you did not collaborate with anyone else.  
 No AI tools were used for this project.
+We did not collaborate with anyone else.
