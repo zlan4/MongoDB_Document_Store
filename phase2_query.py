@@ -56,7 +56,8 @@ def print_most_common_words(media_choice):
         all_words = []
         for doc in cursor:
             text = doc.get("content", "").lower()
-            words = text.split()
+            text = re.sub(r'[\s\u2028]+', ' ', text)
+            words = re.findall(r'[a-z0-9_-]+', text)
             all_words.extend(words)
         if not all_words:
             print(f"\nNo {media_choice} articles found or no words to analyze\n")
