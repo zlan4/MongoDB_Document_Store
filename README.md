@@ -1,8 +1,5 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/THJ5OpUp)
-# CMPUT 291 Project 2 - Fall 2025  
-Group member names and ccids (2-3 members)  
-  polisett, Vijay Polisetti  
-  zlan4, Emily Lan
+# CMPUT 291 Group Project 2 - Fall 2025  
+This command-line application builds a document store by converting a provided JSON file containing data on a set of online news and blog articles into a MongoDB collection and allows users to perform various operations on it.
 
 # Steps required to run the code
 - In the command line, type “python3 load-json.py chunk_1.json <port number>”, where port number is the one under which the MongoDB server is running.
@@ -13,7 +10,3 @@ Group member names and ccids (2-3 members)
 - If the user enters 3, the user will be able to see the top 5 news sources that published the most articles in 2015. The system will print the names of those sources and the number of articles published by each.
 - If the user enters 4, they will be prompted to enter a source name. If it exists, the top 5 most recent articles from that source will be displayed. Each output includes the article title and publication date in the format YYYY-MM-DD. The articles are sorted from the most recently to the least recently published. If the source provided by the user doesn’t exist, an appropriate message will be printed instead.
 - The user can also use keyboard interrupt to exit the program at any time
-
-# Names of anyone you have collaborated with (as much as it is allowed within the course policy) or a line saying that you did not collaborate with anyone else.  
-No AI tools were used for this project.
-We did not collaborate with anyone else.
